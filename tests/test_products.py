@@ -30,7 +30,7 @@ def test_health_ok(test_db_session: Session):
     assert body == {
         "status": "healthy",
         "service": "product-service",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "database": "connected",
     }
 
