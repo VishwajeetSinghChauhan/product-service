@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.products import router as products_router
 from app.config import settings
+from app.core.metrics import register_metrics
 from app.database import Base, engine, get_db
 from app.models.product import Product, StockMovement  # noqa: F401 - register models
 from app.schemas.product import HealthResponse
@@ -62,6 +63,7 @@ if settings.parsed_cors_origins:
     )
 
 app.include_router(products_router)
+register_metrics(app)
 
 
 @app.get(

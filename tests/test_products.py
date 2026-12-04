@@ -30,7 +30,7 @@ def test_health_ok(test_db_session: Session):
     assert body == {
         "status": "healthy",
         "service": "product-service",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "database": "connected",
     }
 
@@ -305,3 +305,20 @@ def test_missing_product_404_and_no_secret_leak(test_db_session: Session, auth_h
     assert res.status_code == 404
     assert "internal_product_token" not in res.text
     assert "sqlite" not in res.text.lower()
+
+
+def test_metrics_endpoint_and_route_template_safety(test_db_session: Session):
+    _request("GET", "/health")
+    _request("GET", "/api/v1/products/876543")
+    _request("GET", "/probe/secret-token-xyz")
+
+    res = _request("GET", "/metrics")
+    assert res.status_code == 200
+    body = res.text
+    assert "http_requests_total" in body
+    assert "http_request_duration_seconds_bucket" in body
+    assert 'path="/health"' in body
+    assert 'path="/api/v1/products/{product_id}"' in body
+    assert 'path="unmatched"' in body
+    assert "876543" not in body
+    assert "secret-token-xyz" not in body
